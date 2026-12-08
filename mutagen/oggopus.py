@@ -13,7 +13,24 @@ first Opus stream found is used.
 Based on http://tools.ietf.org/html/draft-terriberry-oggopus-01
 """
 
-__all__ = ["OggOpus", "Open", "delete"]
+__all__ = ["OggOpus", "Open", "delete",
+           "OggOpusMultiTrackReceiver", "MultiTrackOggOpusReceiver",
+           "OggOpusReceiver", "OggOpusMultiTrack", "MultiTrackOggOpus",
+           "OggOpusMultiTrackReader", "MultiTrackOggOpusReader",
+           "OggOpusMultiTrackSplitter", "OggOpusSplitter",
+           "OggOpusStreamReceiver", "OggOpusMuxReceiver",
+           "OggOpusMuxReader", "MultiTrackOpusReceiver",
+           "OggMultiTrackOpusReceiver", "OggOpusTrackReader",
+           "OggOpusIngestReceiver",
+           "OggOpusTrack", "OggOpusSplitResult",
+           "MultiTrackOggOpusError", "OggOpusMultiTrackError",
+           "OggPageIngestError",
+           "OggCapturePatternError", "OggPageTruncatedError",
+           "OggPageCrcError", "OggPageVersionError",
+           "OggOpusTrackError", "OggOpusPacketError",
+           "OpusPacketInfo", "parse_opus_packet", "ogg_crc32",
+           "split_ogg_opus", "split_multi_track_oggopus",
+           "read_multi_track_oggopus", "split_ogg_opus_file"]
 
 import struct
 from io import BytesIO
@@ -181,3 +198,47 @@ def delete(filething):
     t = OggOpus(filething)
     filething.fileobj.seek(0)
     t.delete(filething)
+
+
+# Multi-track Ogg Opus streaming receiver and per-serial extraction.
+# The implementation lives in mutagen.oggopus_multitrack and is
+# re-exported here so ``from mutagen.oggopus import ...`` also covers
+# the multi-track entry point.  This import is at the end of the module
+# because the multitrack module depends on mutagen.ogg (and lazily on
+# this module for tag/info parsing), never the other way at import time.
+from mutagen.oggopus_multitrack import (  # noqa: E402,F401
+    MultiTrackOggOpusError,
+    OggOpusMultiTrackError,
+    OggPageIngestError,
+    OggCapturePatternError,
+    OggPageTruncatedError,
+    OggPageCrcError,
+    OggPageVersionError,
+    OggOpusTrackError,
+    OggOpusPacketError,
+    OpusPacketInfo,
+    parse_opus_packet,
+    ogg_crc32,
+    OggOpusTrack,
+    OggOpusMultiTrackReceiver,
+    MultiTrackOggOpusReceiver,
+    OggOpusReceiver,
+    OggOpusMultiTrack,
+    MultiTrackOggOpus,
+    OggOpusMultiTrackReader,
+    MultiTrackOggOpusReader,
+    OggOpusMultiTrackSplitter,
+    OggOpusSplitter,
+    OggOpusStreamReceiver,
+    OggOpusMuxReceiver,
+    OggOpusMuxReader,
+    MultiTrackOpusReceiver,
+    OggMultiTrackOpusReceiver,
+    OggOpusTrackReader,
+    OggOpusIngestReceiver,
+    OggOpusSplitResult,
+    split_ogg_opus,
+    split_multi_track_oggopus,
+    read_multi_track_oggopus,
+    split_ogg_opus_file,
+)

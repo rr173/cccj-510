@@ -20,6 +20,7 @@ API Reference
     ogg
     oggflac
     oggopus
+    oggopus_multitrack
     oggspeex
     oggtheora
     oggvorbis

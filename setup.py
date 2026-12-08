@@ -300,6 +300,7 @@ if __name__ == "__main__":
               'mid3iconv=mutagen._tools.mid3iconv:entry_point',
               'mid3v2=mutagen._tools.mid3v2:entry_point',
               'moggsplit=mutagen._tools.moggsplit:entry_point',
+              'oggmultisplit=mutagen._tools.oggmultisplit:entry_point',
               'mutagen-inspect=mutagen._tools.mutagen_inspect:entry_point',
               'mutagen-pony=mutagen._tools.mutagen_pony:entry_point',
             ],
