@@ -58,7 +58,9 @@ class MP4MetadataValueError(ValueError, MP4MetadataError):
     pass
 
 
-__all__ = ['MP4', 'Open', 'delete', 'MP4Cover', 'MP4FreeForm', 'AtomDataType']
+__all__ = ['MP4', 'Open', 'delete', 'MP4Cover', 'MP4FreeForm',
+           'AtomDataType', 'PublishError', 'publish', 'publish_file',
+           'publish_mp4', 'publish_faststart', 'faststart']
 
 
 @enum
@@ -1249,6 +1251,22 @@ class MP4(FileType):
         else:
             raise error("an MP4 tag already exists")
 
+    def publish(self, dst):
+        """publish(dst)
+
+        Write a streaming-friendly ("fast start") copy of this file to
+        *dst*, leaving this file untouched.
+
+        This is a thin wrapper around :func:`mutagen.mp4.publish.publish`;
+        see that function for the exact guarantees and error behavior.
+        Requires that the :class:`MP4` instance was loaded from a filename.
+        """
+
+        from .publish import publish as _publish
+        if not self.filename:
+            raise error("MP4.publish requires a file loaded from a path")
+        return _publish(self.filename, dst)
+
     @staticmethod
     def score(filename, fileobj, header_data):
         return (b"ftyp" in header_data) + (b"mp4" in header_data)
@@ -1273,3 +1291,39 @@ def delete(filething):
     t = MP4(filething)
     filething.fileobj.seek(0)
     t.delete(filething)
+
+
+# Streaming fast-start publish entry point.  Imported last so that the
+# exception hierarchy above (``error``) is available to ``publish``.
+from . import publish as _publish_module
+from .publish import PublishError
+
+
+class _PublishEntry(object):
+    """Callable facade for the :mod:`mutagen.mp4.publish` module.
+
+    ``mutagen.mp4.publish`` is the entry function for the common
+    ``mutagen.mp4.publish(src, dst)`` call style.  Because the module and
+    its main function share the name ``publish``, attribute access is
+    forwarded to the module so that ``mutagen.mp4.publish.publish`` and
+    ``import mutagen.mp4.publish as pm; pm.publish(...)`` resolve as well.
+    """
+
+    def __init__(self, module):
+        self._module = module
+        self.__name__ = module.publish.__name__
+        self.__doc__ = module.publish.__doc__
+        self.__wrapped__ = module.publish
+
+    def __call__(self, *args, **kwargs):
+        return self._module.publish(*args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._module, name)
+
+
+publish = _PublishEntry(_publish_module)
+publish_file = _publish_module.publish_file
+publish_mp4 = _publish_module.publish_mp4
+publish_faststart = _publish_module.publish_faststart
+faststart = _publish_module.faststart
