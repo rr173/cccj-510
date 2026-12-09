@@ -202,6 +202,42 @@ class SMF(FileType):
     def add_tags(self):
         raise SMFError("doesn't support tags")
 
+    def query(self, start_tick, end_tick, *, on_unsupported="skip"):
+        """Query the tick interval ``[start_tick, end_tick)``.
+
+        Thin read-only convenience wrapper around
+        :class:`mutagen.smf_query.SMFScore`.  Returns a
+        :class:`mutagen.smf_query.QueryResult` with the pre-start
+        instrument/pedal/sounding-note state and the ordered events in the
+        interval with exact relative microsecond times.
+
+        Out-of-scope channel messages (pitch bend, aftertouch, other
+        controllers) are skipped by default and reported on the cached
+        score's ``unsupported`` attribute; pass
+        ``on_unsupported="raise"`` to get
+        :class:`mutagen.smf_query.SMFUnsupportedChannelMessage` instead.
+
+        Only available when the ``SMF`` instance was loaded from a file
+        name (the normal ``SMF(path)`` / ``mutagen.SMF(path)`` case); for
+        raw bytes or file objects use ``SMFScore.load(...)`` directly.
+        """
+        from .smf_query import SMFScore
+
+        filename = getattr(self, "filename", None)
+        if not filename:
+            raise SMFError(
+                "SMF.query() requires a filename; use "
+                "mutagen.smf_query.SMFScore directly for bytes/file objects"
+            )
+        cache_key = ("score", on_unsupported)
+        cached = getattr(self, "_smf_query_cache", None)
+        if cached is None or cached[0] != cache_key:
+            score = SMFScore.load(filename, on_unsupported=on_unsupported)
+            self._smf_query_cache = (cache_key, score)
+        else:
+            score = cached[1]
+        return score.query(start_tick, end_tick)
+
     @staticmethod
     def score(filename, fileobj, header):
         filename = filename.lower()
@@ -212,4 +248,65 @@ class SMF(FileType):
 Open = SMF
 error = SMFError
 
-__all__ = ["SMF"]
+# Read-only seek/query interface (stdlib only).  Re-exported here so that
+# ``from mutagen.smf import SMFScore, ...`` works as well as
+# ``from mutagen.smf_query import ...``.
+from .smf_query import (  # noqa: E402
+    SMFScore,
+    SMFQuery,
+    MidiScore,
+    MIDIScore,
+    SMFSeeker,
+    MidiQuery,
+    Score,
+    MIDIQuery,
+    load_score,
+    open_score,
+    load as load_smf_score,
+    QueryResult,
+    StateSnapshot,
+    SoundingNote,
+    TimedEvent,
+    TempoMap,
+    ParseIssue,
+    UnsupportedReport,
+    SMFQueryError,
+    SMFParseError,
+    SMFUnsupportedChannelMessage,
+    NOTE_ON,
+    NOTE_OFF,
+    PROGRAM_CHANGE,
+    SUSTAIN_CC64,
+)
+
+__all__ = [
+    "SMF",
+    "SMFError",
+    "Open",
+    "error",
+    "SMFScore",
+    "SMFQuery",
+    "MidiScore",
+    "MIDIScore",
+    "SMFSeeker",
+    "MidiQuery",
+    "Score",
+    "MIDIQuery",
+    "load_score",
+    "open_score",
+    "load_smf_score",
+    "QueryResult",
+    "StateSnapshot",
+    "SoundingNote",
+    "TimedEvent",
+    "TempoMap",
+    "ParseIssue",
+    "UnsupportedReport",
+    "SMFQueryError",
+    "SMFParseError",
+    "SMFUnsupportedChannelMessage",
+    "NOTE_ON",
+    "NOTE_OFF",
+    "PROGRAM_CHANGE",
+    "SUSTAIN_CC64",
+]
