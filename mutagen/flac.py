@@ -948,3 +948,48 @@ def delete(filething):
     f = FLAC(filething)
     filething.fileobj.seek(0)
     f.delete(filething)
+
+
+# ---------------------------------------------------------------------------
+# Sample-accurate audio redaction interface
+#
+# Adds ``FLAC.mute_intervals(target, intervals)`` plus module-level re-exports
+# of the standalone, standard-library-only implementation in
+# ``mutagen.flac_redaction`` (workspace-root ``flac_redaction.py``).
+# ---------------------------------------------------------------------------
+
+from .flac_redaction import (  # noqa: E402
+    mute_sample_intervals,
+    redact_flac,
+    mute_flac,
+    silence_sample_intervals,
+    apply_mute_intervals,
+    analyze_flac,
+    FlacRedactionError,
+    InvalidFlacError,
+    UnverifiableSamplesError,
+    PublishError,
+    RedactionResult,
+)
+
+
+def _flac_mute_intervals(self, target, intervals, **kwargs):
+    """Publish a sample-accurate muted copy at ``target``.
+
+    ``intervals`` is an iterable of half-open zero-based ``(start, end)``
+    sample ranges; every channel in those ranges becomes zero and all other
+    samples are preserved exactly.  See
+    :func:`mutagen.flac_redaction.mute_sample_intervals` for the full
+    verification and atomic-publication contract.
+    """
+    filename = getattr(self, "filename", None)
+    if not filename:
+        raise error(
+            "FLAC instance was not opened from a path; call "
+            "mutagen.flac_redaction.mute_sample_intervals(source, target, "
+            "intervals) directly")
+    return mute_sample_intervals(filename, target, intervals, **kwargs)
+
+
+FLAC.mute_intervals = _flac_mute_intervals
+FLAC.redact_audio = _flac_mute_intervals
